@@ -2,6 +2,10 @@
 
 Update files of the game MTB Open World. The game downloads them by itself when it starts.
 
+## Download
+
+Windows: [MTB-Open-World.zip](https://github.com/gal77d/mtb-open-world-game/releases/download/game/MTB-Open-World.zip) (1.95 GB). Choose Extract All, then open MTB Open World.exe.
+
 ## Credits
 
 
