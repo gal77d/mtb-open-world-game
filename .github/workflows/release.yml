@@ -1,0 +1,28 @@
+# A push to "upload" carries the new pieces of a version. They become a release, and only then the games are told about the version.
+name: release
+on:
+  push:
+    branches: [upload]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          V=$(sed -n 's/^version=//p' latest.txt)
+          [[ "$V" =~ ^[0-9]+$ ]]
+          echo "$(sed -n 's/^sha256=//p' latest.txt)  v$V.dat" | sha256sum -c -
+          gh release view "v$V" >/dev/null 2>&1 || gh release create "v$V" --target main --title "MTB Open World 1.$V" --notes "Update files. The game downloads them by itself."
+          if ls *.pack >/dev/null 2>&1; then gh release upload "v$V" *.pack --clobber; fi
+          cp latest.txt "v$V.dat" /tmp/
+          git fetch origin main && git checkout -B main FETCH_HEAD
+          cp /tmp/latest.txt "/tmp/v$V.dat" .
+          git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add latest.txt "v$V.dat" && git commit -m "Version 1.$V" && git push origin main
+          git push origin --delete upload
